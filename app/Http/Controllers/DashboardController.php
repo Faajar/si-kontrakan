@@ -74,9 +74,12 @@ class DashboardController extends Controller
         $mulai = Carbon::now()->startOfMonth()->subMonths($bulan - 1);
 
         $masuk = Pembayaran::where('status', StatusPembayaran::Lunas)
-            ->whereDate('tanggal_bayar', '>=', $mulai)
-            ->get(['tanggal_bayar', 'nominal'])
-            ->groupBy(fn ($p) => $p->tanggal_bayar->format('Y-m'))
+            ->where(function ($q) use ($mulai) {
+                $q->whereDate('tanggal_bayar', '>=', $mulai)
+                    ->orWhere(fn ($sub) => $sub->whereNull('tanggal_bayar')->whereDate('jatuh_tempo', '>=', $mulai));
+            })
+            ->get(['tanggal_bayar', 'jatuh_tempo', 'nominal'])
+            ->groupBy(fn ($p) => ($p->tanggal_bayar ?? $p->jatuh_tempo)?->format('Y-m') ?? '')
             ->map->sum('nominal');
 
         $keluar = Pengeluaran::whereDate('tanggal', '>=', $mulai)

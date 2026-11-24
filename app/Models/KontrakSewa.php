@@ -45,4 +45,14 @@ class KontrakSewa extends Model
     {
         return $this->hasMany(Pembayaran::class);
     }
+
+    public function scopeAktif($query)
+    {
+        return $query->where('status', StatusKontrak::Aktif);
+    }
+
+    public function scopeDiajukan($query)
+    {
+        return $query->where('status', StatusKontrak::Diajukan);
+    }
 }

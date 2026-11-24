@@ -1,9 +1,12 @@
 <?php
 
 use App\Enums\StatusUnit;
+use App\Http\Controllers\Admin\KalenderSewaController;
 use App\Http\Controllers\Admin\KontrakController;
+use App\Http\Controllers\Admin\LaporanKeuanganController;
 use App\Http\Controllers\Admin\LokasiController;
 use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController;
+use App\Http\Controllers\Admin\PengeluaranController;
 use App\Http\Controllers\Admin\PenyewaController;
 use App\Http\Controllers\Admin\PerbaikanController;
 use App\Http\Controllers\Admin\UnitController;
@@ -67,6 +70,17 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('perbaikan/{perbaikan}/biaya', [PerbaikanController::class, 'tambahBiaya'])->name('perbaikan.biaya.store');
     Route::delete('perbaikan/{perbaikan}/biaya/{pengeluaran}', [PerbaikanController::class, 'hapusBiaya'])->name('perbaikan.biaya.destroy');
     Route::get('perbaikan/{perbaikan}/foto', [PerbaikanController::class, 'foto'])->name('perbaikan.foto');
+
+    // Pengeluaran operasional umum
+    Route::resource('pengeluaran', PengeluaranController::class)->parameters(['pengeluaran' => 'pengeluaran'])->except(['show']);
+
+    // Laporan Keuangan & Laba Bersih
+    Route::get('laporan/keuangan', [LaporanKeuanganController::class, 'index'])->name('laporan.keuangan');
+    Route::get('laporan/keuangan/pdf', [LaporanKeuanganController::class, 'pdf'])->name('laporan.keuangan.pdf');
+    Route::get('laporan/keuangan/export-csv', [LaporanKeuanganController::class, 'exportCsv'])->name('laporan.keuangan.export-csv');
+
+    // Kalender Sewa & Jatuh Tempo
+    Route::get('kalender', [KalenderSewaController::class, 'index'])->name('kalender.index');
 });
 
 // Modul penyewa: pengajuan kontrak, pembayaran, kerusakan & dokumen pribadi.

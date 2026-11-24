@@ -35,4 +35,19 @@ class Pengeluaran extends Model
     {
         return $this->belongsTo(Perbaikan::class);
     }
+
+    public function isOperasionalUmum(): bool
+    {
+        return $this->perbaikan_id === null;
+    }
+
+    public function scopeOperasionalUmum($query)
+    {
+        return $query->whereNull('perbaikan_id');
+    }
+
+    public function scopePerbaikan($query)
+    {
+        return $query->whereNotNull('perbaikan_id');
+    }
 }

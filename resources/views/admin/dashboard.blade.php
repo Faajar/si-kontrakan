@@ -69,21 +69,21 @@
 
             {{-- Indikator keuangan --}}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5">
+                <a href="{{ route('admin.laporan.keuangan') }}" class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 hover:border-emerald-300 transition block">
                     <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Pemasukan</p>
                     <p class="mt-2 text-2xl font-bold text-emerald-700">{{ rupiah($totalPemasukan) }}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">Akumulasi pembayaran lunas</p>
-                </div>
-                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5">
-                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Pengeluaran Perbaikan/Upgrade</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Akumulasi pembayaran lunas &rarr; Laporan</p>
+                </a>
+                <a href="{{ route('admin.pengeluaran.index') }}" class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 hover:border-rose-300 transition block">
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Pengeluaran</p>
                     <p class="mt-2 text-2xl font-bold text-rose-600">{{ rupiah($totalPengeluaran) }}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">Material, upah tukang &amp; operasional</p>
-                </div>
-                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5">
+                    <p class="text-xs text-slate-500 mt-0.5">Operasional, material &amp; tukang &rarr;</p>
+                </a>
+                <a href="{{ route('admin.kalender.index') }}" class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 hover:border-amber-300 transition block">
                     <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Tunggakan Aktif</p>
                     <p class="mt-2 text-2xl font-bold text-amber-600">{{ rupiah($totalTunggakan) }}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">{{ $tunggakan->count() }} tagihan lewat jatuh tempo</p>
-                </div>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $tunggakan->count() }} tagihan &bull; Lihat Kalender &rarr;</p>
+                </a>
             </div>
 
             {{-- Grafik arus kas (batang CSS, tanpa library tambahan) --}}

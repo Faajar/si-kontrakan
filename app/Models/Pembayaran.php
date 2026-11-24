@@ -37,6 +37,21 @@ class Pembayaran extends Model
         return $this->belongsTo(KontrakSewa::class, 'kontrak_sewa_id');
     }
 
+    public function scopeLunas($query)
+    {
+        return $query->where('status', StatusPembayaran::Lunas);
+    }
+
+    public function scopeNunggak($query)
+    {
+        return $query->where('status', StatusPembayaran::Nunggak);
+    }
+
+    public function scopeMenungguVerifikasi($query)
+    {
+        return $query->where('status', StatusPembayaran::Nunggak)->whereNotNull('bukti_bayar');
+    }
+
     /** Penyewa sudah unggah bukti tapi pemilik belum menetapkan lunas. */
     public function menungguVerifikasi(): bool
     {
