@@ -64,8 +64,14 @@
                                 Jatuh tempo {{ $tagihanBerikut->jatuh_tempo->translatedFormat('d F Y') }}
                                 @if ($tagihanBerikut->jatuh_tempo->isPast()) (terlambat) @endif
                             </p>
+                            <div class="mt-3">
+                                <a href="{{ route('penyewa.pembayaran.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">{{ $tagihanBerikut->bukti_bayar ? 'Lihat status verifikasi' : 'Unggah bukti bayar' }} →</a>
+                            </div>
                         @else
                             <p class="mt-1 text-gray-700">Tidak ada tagihan yang belum dibayar.</p>
+                            <div class="mt-3">
+                                <a href="{{ route('penyewa.pembayaran.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">Lihat riwayat pembayaran →</a>
+                            </div>
                         @endif
                     </div>
 

@@ -28,7 +28,19 @@
                         <x-nav-link :href="route('admin.kontrak.index')" :active="request()->routeIs('admin.kontrak.*')">
                             Kontrak
                         </x-nav-link>
+                        <x-nav-link :href="route('admin.pembayaran.index')" :active="request()->routeIs('admin.pembayaran.*')">
+                            Pembayaran
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.perbaikan.index')" :active="request()->routeIs('admin.perbaikan.*')">
+                            Perbaikan
+                        </x-nav-link>
                     @else
+                        <x-nav-link :href="route('penyewa.pembayaran.index')" :active="request()->routeIs('penyewa.pembayaran.*')">
+                            Tagihan & Bayar
+                        </x-nav-link>
+                        <x-nav-link :href="route('penyewa.kerusakan.index')" :active="request()->routeIs('penyewa.kerusakan.*')">
+                            Lapor Kerusakan
+                        </x-nav-link>
                         <x-nav-link :href="route('penyewa.pengajuan.create')" :active="request()->routeIs('penyewa.pengajuan.*')">
                             Ajukan Sewa
                         </x-nav-link>
@@ -101,7 +113,19 @@
                 <x-responsive-nav-link :href="route('admin.kontrak.index')" :active="request()->routeIs('admin.kontrak.*')">
                     Kontrak
                 </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.pembayaran.index')" :active="request()->routeIs('admin.pembayaran.*')">
+                    Pembayaran
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.perbaikan.index')" :active="request()->routeIs('admin.perbaikan.*')">
+                    Perbaikan
+                </x-responsive-nav-link>
             @else
+                <x-responsive-nav-link :href="route('penyewa.pembayaran.index')" :active="request()->routeIs('penyewa.pembayaran.*')">
+                    Tagihan & Bayar
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('penyewa.kerusakan.index')" :active="request()->routeIs('penyewa.kerusakan.*')">
+                    Lapor Kerusakan
+                </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('penyewa.pengajuan.create')" :active="request()->routeIs('penyewa.pengajuan.*')">
                     Ajukan Sewa
                 </x-responsive-nav-link>

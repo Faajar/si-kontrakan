@@ -95,7 +95,12 @@
 
             {{-- Daftar tagihan/pembayaran --}}
             <div class="bg-white shadow-sm rounded-lg p-6">
-                <h3 class="font-semibold text-gray-800">Riwayat Tagihan & Pembayaran</h3>
+                <div class="flex items-center justify-between gap-3">
+                    <h3 class="font-semibold text-gray-800">Riwayat Tagihan & Pembayaran</h3>
+                    @if ($kontrak->status === \App\Enums\StatusKontrak::Aktif)
+                        <a href="{{ route('admin.pembayaran.create', ['kontrak_sewa_id' => $kontrak->id]) }}" class="text-xs font-semibold text-indigo-600 hover:underline">+ Tambah tagihan</a>
+                    @endif
+                </div>
                 <div class="mt-3 overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                         <thead class="bg-gray-50 text-left text-gray-600">
@@ -105,6 +110,7 @@
                                 <th class="px-4 py-2 font-medium">Tanggal bayar</th>
                                 <th class="px-4 py-2 font-medium">Metode</th>
                                 <th class="px-4 py-2 font-medium">Status</th>
+                                <th class="px-4 py-2"></th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -114,18 +120,13 @@
                                     <td class="px-4 py-2 whitespace-nowrap">{{ rupiah($p->nominal) }}</td>
                                     <td class="px-4 py-2 whitespace-nowrap">{{ $p->tanggal_bayar?->translatedFormat('d M Y') ?? '-' }}</td>
                                     <td class="px-4 py-2">{{ $p->metode?->label() ?? '-' }}</td>
-                                    <td class="px-4 py-2">
-                                        @if ($p->status === \App\Enums\StatusPembayaran::Lunas)
-                                            <span class="inline-flex rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">Lunas</span>
-                                        @elseif ($p->menungguVerifikasi())
-                                            <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Menunggu verifikasi</span>
-                                        @else
-                                            <span class="inline-flex rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Nunggak</span>
-                                        @endif
+                                    <td class="px-4 py-2"><x-status-pembayaran :pembayaran="$p" /></td>
+                                    <td class="px-4 py-2 text-right">
+                                        <a href="{{ route('admin.pembayaran.show', $p) }}" class="text-indigo-600 hover:underline">Detail</a>
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" class="px-4 py-4 text-center text-gray-500">Belum ada tagihan.</td></tr>
+                                <tr><td colspan="6" class="px-4 py-4 text-center text-gray-500">Belum ada tagihan.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

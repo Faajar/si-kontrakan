@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Enums\StatusKontrak;
 use App\Enums\StatusPembayaran;
+use App\Enums\StatusPerbaikan;
 use App\Enums\StatusUnit;
 use App\Models\KontrakSewa;
 use App\Models\Lokasi;
 use App\Models\Pembayaran;
 use App\Models\Pengeluaran;
+use App\Models\Perbaikan;
 use App\Models\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -57,6 +59,7 @@ class DashboardController extends Controller
             'jatuhTempo' => $jatuhTempo,
             'pengajuanBaru' => KontrakSewa::where('status', StatusKontrak::Diajukan)->count(),
             'menungguVerifikasi' => Pembayaran::where('status', StatusPembayaran::Nunggak)->whereNotNull('bukti_bayar')->count(),
+            'laporanKerusakanBaru' => Perbaikan::where('status', StatusPerbaikan::Dilaporkan)->count(),
             'arusKas' => $this->arusKas(6),
         ]);
     }

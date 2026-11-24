@@ -75,14 +75,17 @@
                 </div>
 
                 <div class="bg-white shadow-sm rounded-lg p-6">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="font-semibold text-gray-800">Perbaikan & upgrade</h3>
-                        <span class="text-sm text-gray-600">Total biaya: <strong>{{ rupiah($totalPengeluaran) }}</strong></span>
+                        <div class="flex items-center gap-3 text-sm">
+                            <span class="text-gray-600">Total: <strong>{{ rupiah($totalPengeluaran) }}</strong></span>
+                            <a href="{{ route('admin.perbaikan.create', ['unit_id' => $unit->id]) }}" class="text-xs font-semibold text-indigo-600 hover:underline">+ Catat</a>
+                        </div>
                     </div>
                     <ul class="mt-3 divide-y divide-gray-100 text-sm">
                         @forelse ($unit->perbaikan as $p)
                             <li class="py-2 flex justify-between gap-3">
-                                <span>{{ $p->judul }} <span class="text-gray-500">({{ $p->jenis->label() }}, {{ $p->status->label() }})</span></span>
+                                <span><a href="{{ route('admin.perbaikan.show', $p) }}" class="hover:underline font-medium text-gray-900">{{ $p->judul }}</a> <span class="text-gray-500">({{ $p->jenis->label() }}, {{ $p->status->label() }})</span></span>
                                 <span class="whitespace-nowrap">{{ rupiah($p->biaya_sum_nominal) }}</span>
                             </li>
                         @empty

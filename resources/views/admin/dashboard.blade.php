@@ -6,13 +6,16 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            @if ($pengajuanBaru || $menungguVerifikasi)
+            @if ($pengajuanBaru || $menungguVerifikasi || $laporanKerusakanBaru)
                 <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900 flex flex-wrap items-center gap-x-4 gap-y-1">
                     @if ($pengajuanBaru)
                         <a href="{{ route('admin.kontrak.index', ['status' => 'diajukan']) }}" class="font-medium underline hover:text-amber-700">{{ $pengajuanBaru }} pengajuan kontrak menunggu persetujuan.</a>
                     @endif
                     @if ($menungguVerifikasi)
-                        <span>{{ $menungguVerifikasi }} bukti bayar menunggu verifikasi.</span>
+                        <a href="{{ route('admin.pembayaran.index', ['status' => 'menunggu']) }}" class="font-medium underline hover:text-amber-700">{{ $menungguVerifikasi }} bukti bayar menunggu verifikasi.</a>
+                    @endif
+                    @if ($laporanKerusakanBaru)
+                        <a href="{{ route('admin.perbaikan.index', ['status' => 'dilaporkan']) }}" class="font-medium underline hover:text-amber-700">{{ $laporanKerusakanBaru }} laporan kerusakan baru.</a>
                     @endif
                 </div>
             @endif

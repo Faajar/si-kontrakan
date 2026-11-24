@@ -2,9 +2,13 @@
 
 use App\Http\Controllers\Admin\KontrakController;
 use App\Http\Controllers\Admin\LokasiController;
+use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController;
 use App\Http\Controllers\Admin\PenyewaController;
+use App\Http\Controllers\Admin\PerbaikanController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Penyewa\KerusakanController;
+use App\Http\Controllers\Penyewa\PembayaranController as PenyewaPembayaranController;
 use App\Http\Controllers\Penyewa\PengajuanKontrakController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -35,14 +39,34 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('kontrak/{kontrak}/tolak', [KontrakController::class, 'tolak'])->name('kontrak.tolak');
     Route::post('kontrak/{kontrak}/selesai', [KontrakController::class, 'selesai'])->name('kontrak.selesai');
     Route::get('kontrak/{kontrak}/perjanjian', [KontrakController::class, 'perjanjian'])->name('kontrak.perjanjian');
+
+    Route::resource('pembayaran', AdminPembayaranController::class)->parameters(['pembayaran' => 'pembayaran'])->except(['edit', 'update']);
+    Route::post('pembayaran/{pembayaran}/verifikasi', [AdminPembayaranController::class, 'verifikasi'])->name('pembayaran.verifikasi');
+    Route::post('pembayaran/{pembayaran}/tolak-bukti', [AdminPembayaranController::class, 'tolakBukti'])->name('pembayaran.tolak-bukti');
+    Route::post('pembayaran/{pembayaran}/batalkan-lunas', [AdminPembayaranController::class, 'batalkanLunas'])->name('pembayaran.batalkan-lunas');
+    Route::get('pembayaran/{pembayaran}/bukti', [AdminPembayaranController::class, 'bukti'])->name('pembayaran.bukti');
+
+    Route::resource('perbaikan', PerbaikanController::class)->parameters(['perbaikan' => 'perbaikan']);
+    Route::post('perbaikan/{perbaikan}/status', [PerbaikanController::class, 'ubahStatus'])->name('perbaikan.status');
+    Route::post('perbaikan/{perbaikan}/biaya', [PerbaikanController::class, 'tambahBiaya'])->name('perbaikan.biaya.store');
+    Route::delete('perbaikan/{perbaikan}/biaya/{pengeluaran}', [PerbaikanController::class, 'hapusBiaya'])->name('perbaikan.biaya.destroy');
+    Route::get('perbaikan/{perbaikan}/foto', [PerbaikanController::class, 'foto'])->name('perbaikan.foto');
 });
 
-// Modul penyewa: pengajuan kontrak & dokumen pribadi.
+// Modul penyewa: pengajuan kontrak, pembayaran, kerusakan & dokumen pribadi.
 Route::middleware(['auth', 'role:penyewa'])->prefix('penyewa')->name('penyewa.')->group(function () {
     Route::get('pengajuan', [PengajuanKontrakController::class, 'create'])->name('pengajuan.create');
     Route::post('pengajuan', [PengajuanKontrakController::class, 'store'])->name('pengajuan.store');
     Route::get('ktp', [PengajuanKontrakController::class, 'ktp'])->name('ktp');
     Route::get('kontrak/{kontrak}/perjanjian', [PengajuanKontrakController::class, 'perjanjian'])->name('kontrak.perjanjian');
+
+    Route::get('pembayaran', [PenyewaPembayaranController::class, 'index'])->name('pembayaran.index');
+    Route::post('pembayaran/{pembayaran}/bukti', [PenyewaPembayaranController::class, 'unggah'])->name('pembayaran.unggah');
+    Route::get('pembayaran/{pembayaran}/bukti', [PenyewaPembayaranController::class, 'bukti'])->name('pembayaran.bukti');
+
+    Route::get('kerusakan', [KerusakanController::class, 'index'])->name('kerusakan.index');
+    Route::post('kerusakan', [KerusakanController::class, 'store'])->name('kerusakan.store');
+    Route::get('kerusakan/{perbaikan}/foto', [KerusakanController::class, 'foto'])->name('kerusakan.foto');
 });
 
 require __DIR__.'/auth.php';
