@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\StatusUnit;
 use App\Http\Controllers\Admin\KontrakController;
 use App\Http\Controllers\Admin\LokasiController;
 use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController;
@@ -11,10 +12,25 @@ use App\Http\Controllers\Penyewa\KerusakanController;
 use App\Http\Controllers\Penyewa\PembayaranController as PenyewaPembayaranController;
 use App\Http\Controllers\Penyewa\PengajuanKontrakController;
 use App\Http\Controllers\ProfileController;
+use App\Models\Lokasi;
+use App\Models\Unit;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 Route::get('/', function () {
-    return auth()->check() ? redirect()->route('dashboard') : view('welcome');
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+
+    $hasTables = Schema::hasTable('unit') && Schema::hasTable('lokasi');
+
+    return view('welcome', [
+        'unitTersedia' => $hasTables
+            ? Unit::with('lokasi')->where('status', StatusUnit::Kosong)->orderBy('tarif_bulanan')->get()
+            : collect(),
+        'totalUnit' => $hasTables ? Unit::count() : 0,
+        'totalLokasi' => $hasTables ? Lokasi::count() : 0,
+    ]);
 });
 
 Route::middleware('auth')->group(function () {

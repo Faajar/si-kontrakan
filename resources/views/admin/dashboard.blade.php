@@ -1,13 +1,28 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Dashboard Pemilik</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="font-bold text-xl text-slate-900 leading-tight">Dashboard Pemilik</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Ringkasan hunian, arus kas, dan tagihan aktif kontrakan Anda.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.kontrak.create') }}" class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">+ Kontrak</a>
+                <a href="{{ route('admin.pembayaran.create') }}" class="inline-flex items-center rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-sm">+ Tagihan</a>
+            </div>
+        </div>
     </x-slot>
 
-    <div class="py-8">
+    <div class="py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             @if ($pengajuanBaru || $menungguVerifikasi || $laporanKerusakanBaru)
-                <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <div class="rounded-xl bg-amber-50 border border-amber-200/80 px-4 py-3.5 text-sm text-amber-900 flex flex-wrap items-center gap-x-5 gap-y-1.5 shadow-sm">
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-amber-800">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                        </svg>
+                        Perlu Tindakan:
+                    </span>
                     @if ($pengajuanBaru)
                         <a href="{{ route('admin.kontrak.index', ['status' => 'diajukan']) }}" class="font-medium underline hover:text-amber-700">{{ $pengajuanBaru }} pengajuan kontrak menunggu persetujuan.</a>
                     @endif
@@ -21,92 +36,125 @@
             @endif
 
             {{-- Ringkasan unit --}}
+            @php
+                $badgeColors = [
+                    'kosong' => 'bg-slate-100 text-slate-600',
+                    'terisi' => 'bg-emerald-50 text-emerald-700',
+                    'perbaikan' => 'bg-amber-50 text-amber-700',
+                ];
+            @endphp
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white shadow-sm rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Total unit</p>
-                    <p class="mt-1 text-2xl font-semibold text-gray-900">{{ $jumlahUnit }}</p>
-                    <p class="text-xs text-gray-500">di {{ $jumlahLokasi }} lokasi</p>
-                </div>
+                <a href="{{ route('admin.unit.index') }}" class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 hover:border-emerald-300 transition">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Unit</p>
+                        <span class="h-8 w-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.125 1.125 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" /></svg>
+                        </span>
+                    </div>
+                    <p class="mt-2 text-2xl font-bold text-slate-900">{{ $jumlahUnit }}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">di {{ $jumlahLokasi }} lokasi</p>
+                </a>
                 @foreach ($statusUnit as $label => $jumlah)
-                    <a href="{{ route('admin.unit.index', ['status' => \App\Enums\StatusUnit::cases()[$loop->index]->value]) }}" class="bg-white shadow-sm rounded-lg p-5 hover:ring-2 hover:ring-indigo-200">
-                        <p class="text-sm text-gray-500">{{ $label }}</p>
-                        <p class="mt-1 text-2xl font-semibold text-gray-900">{{ $jumlah }}</p>
+                    @php($enumVal = \App\Enums\StatusUnit::cases()[$loop->index]->value)
+                    <a href="{{ route('admin.unit.index', ['status' => $enumVal]) }}" class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 hover:border-emerald-300 transition">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">{{ $label }}</p>
+                            <span class="inline-flex h-2.5 w-2.5 rounded-full {{ $enumVal === 'terisi' ? 'bg-emerald-500' : ($enumVal === 'perbaikan' ? 'bg-amber-500' : 'bg-slate-400') }}"></span>
+                        </div>
+                        <p class="mt-2 text-2xl font-bold text-slate-900">{{ $jumlah }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Lihat daftar →</p>
                     </a>
                 @endforeach
             </div>
 
             {{-- Indikator keuangan --}}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white shadow-sm rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Total pemasukan</p>
-                    <p class="mt-1 text-xl font-semibold text-green-700">{{ rupiah($totalPemasukan) }}</p>
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5">
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Pemasukan</p>
+                    <p class="mt-2 text-2xl font-bold text-emerald-700">{{ rupiah($totalPemasukan) }}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Akumulasi pembayaran lunas</p>
                 </div>
-                <div class="bg-white shadow-sm rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Total pengeluaran perbaikan/upgrade</p>
-                    <p class="mt-1 text-xl font-semibold text-red-700">{{ rupiah($totalPengeluaran) }}</p>
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5">
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Pengeluaran Perbaikan/Upgrade</p>
+                    <p class="mt-2 text-2xl font-bold text-rose-600">{{ rupiah($totalPengeluaran) }}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Material, upah tukang &amp; operasional</p>
                 </div>
-                <div class="bg-white shadow-sm rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Total tunggakan aktif</p>
-                    <p class="mt-1 text-xl font-semibold text-amber-700">{{ rupiah($totalTunggakan) }}</p>
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5">
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Tunggakan Aktif</p>
+                    <p class="mt-2 text-2xl font-bold text-amber-600">{{ rupiah($totalTunggakan) }}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $tunggakan->count() }} tagihan lewat jatuh tempo</p>
                 </div>
             </div>
 
             {{-- Grafik arus kas (batang CSS, tanpa library tambahan) --}}
             @php($maks = max(1, collect($arusKas)->flatMap(fn ($b) => [$b['masuk'], $b['keluar']])->max()))
-            <div class="bg-white shadow-sm rounded-lg p-5">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-semibold text-gray-800">Arus kas 6 bulan terakhir</h3>
-                    <div class="flex gap-4 text-xs text-gray-600">
-                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm bg-green-500"></span>Masuk</span>
-                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm bg-red-400"></span>Keluar</span>
+            <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-semibold text-slate-900">Arus Kas 6 Bulan Terakhir</h3>
+                        <p class="text-xs text-slate-500">Perbandingan pemasukan lunas dan pengeluaran per bulan.</p>
+                    </div>
+                    <div class="flex gap-4 text-xs text-slate-600">
+                        <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded bg-emerald-500"></span>Masuk</span>
+                        <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded bg-rose-400"></span>Keluar</span>
                     </div>
                 </div>
-                <div class="mt-4 grid grid-cols-6 gap-2 sm:gap-4 items-end h-48">
+                <div class="mt-6 grid grid-cols-6 gap-2 sm:gap-5 items-end h-48 border-b border-slate-100 pb-2">
                     @foreach ($arusKas as $b)
                         <div class="flex flex-col items-center h-full justify-end">
-                            <div class="flex items-end gap-1 h-full w-full justify-center">
-                                <div class="w-1/3 bg-green-500 rounded-t" style="height: {{ round($b['masuk'] / $maks * 100) }}%" title="Masuk {{ rupiah($b['masuk']) }}"></div>
-                                <div class="w-1/3 bg-red-400 rounded-t" style="height: {{ round($b['keluar'] / $maks * 100) }}%" title="Keluar {{ rupiah($b['keluar']) }}"></div>
+                            <div class="flex items-end gap-1.5 h-full w-full justify-center">
+                                <div class="w-1/3 max-w-[28px] bg-emerald-500 rounded-t-md transition-all" style="height: {{ max($b['masuk'] > 0 ? 4 : 0, round($b['masuk'] / $maks * 100)) }}%" title="Masuk {{ rupiah($b['masuk']) }}"></div>
+                                <div class="w-1/3 max-w-[28px] bg-rose-400 rounded-t-md transition-all" style="height: {{ max($b['keluar'] > 0 ? 4 : 0, round($b['keluar'] / $maks * 100)) }}%" title="Keluar {{ rupiah($b['keluar']) }}"></div>
                             </div>
-                            <span class="mt-2 text-[11px] sm:text-xs text-gray-600 whitespace-nowrap">{{ $b['bulan'] }}</span>
                         </div>
+                    @endforeach
+                </div>
+                <div class="mt-2 grid grid-cols-6 gap-2 sm:gap-5 text-center">
+                    @foreach ($arusKas as $b)
+                        <span class="text-[11px] sm:text-xs font-medium text-slate-600 whitespace-nowrap">{{ $b['bulan'] }}</span>
                     @endforeach
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {{-- Penyewa menunggak --}}
-                <div class="bg-white shadow-sm rounded-lg p-5">
-                    <h3 class="font-semibold text-gray-800">Penyewa menunggak</h3>
-                    <ul class="mt-3 divide-y divide-gray-100">
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-semibold text-slate-900">Penyewa Menunggak</h3>
+                        <a href="{{ route('admin.pembayaran.index', ['status' => 'nunggak']) }}" class="text-xs font-medium text-emerald-700 hover:underline">Lihat semua</a>
+                    </div>
+                    <ul class="mt-3 divide-y divide-slate-100">
                         @forelse ($tunggakan as $p)
                             <li class="py-3 flex items-center justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="font-medium text-gray-900 truncate">{{ $p->kontrak->penyewa->nama }} · {{ $p->kontrak->unit->nomor_unit }}</p>
-                                    <p class="text-sm text-gray-500">{{ rupiah($p->nominal) }} · jatuh tempo {{ $p->jatuh_tempo->translatedFormat('d M Y') }}</p>
+                                    <a href="{{ route('admin.pembayaran.show', $p) }}" class="font-medium text-slate-900 hover:text-emerald-700 truncate block">{{ $p->kontrak->penyewa->nama }} · {{ $p->kontrak->unit->nomor_unit }}</a>
+                                    <p class="text-xs text-slate-500">{{ rupiah($p->nominal) }} · jatuh tempo {{ $p->jatuh_tempo->translatedFormat('d M Y') }}</p>
                                 </div>
-                                <a href="{{ $p->linkPengingatWa() }}" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center rounded-md bg-green-600 px-3 py-2 text-xs font-semibold text-white hover:bg-green-700">Ingatkan via WA</a>
+                                <a href="{{ $p->linkPengingatWa() }}" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition">Ingatkan via WA</a>
                             </li>
                         @empty
-                            <li class="py-3 text-sm text-gray-500">Tidak ada tunggakan.</li>
+                            <li class="py-4 text-sm text-slate-500 text-center">Tidak ada tunggakan.</li>
                         @endforelse
                     </ul>
                 </div>
 
                 {{-- Mendekati jatuh tempo --}}
-                <div class="bg-white shadow-sm rounded-lg p-5">
-                    <h3 class="font-semibold text-gray-800">Jatuh tempo 7 hari ke depan</h3>
-                    <ul class="mt-3 divide-y divide-gray-100">
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-semibold text-slate-900">Jatuh Tempo 7 Hari ke Depan</h3>
+                        <a href="{{ route('admin.pembayaran.index') }}" class="text-xs font-medium text-emerald-700 hover:underline">Kelola</a>
+                    </div>
+                    <ul class="mt-3 divide-y divide-slate-100">
                         @forelse ($jatuhTempo as $p)
                             <li class="py-3 flex items-center justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="font-medium text-gray-900 truncate">{{ $p->kontrak->penyewa->nama }} · {{ $p->kontrak->unit->nomor_unit }}</p>
-                                    <p class="text-sm text-gray-500">{{ rupiah($p->nominal) }} · {{ $p->jatuh_tempo->translatedFormat('d M Y') }}</p>
+                                    <a href="{{ route('admin.pembayaran.show', $p) }}" class="font-medium text-slate-900 hover:text-emerald-700 truncate block">{{ $p->kontrak->penyewa->nama }} · {{ $p->kontrak->unit->nomor_unit }}</a>
+                                    <p class="text-xs text-slate-500">{{ rupiah($p->nominal) }} · {{ $p->jatuh_tempo->translatedFormat('d M Y') }}</p>
                                 </div>
-                                <a href="{{ $p->linkPengingatWa() }}" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center rounded-md border border-green-600 px-3 py-2 text-xs font-semibold text-green-700 hover:bg-green-50">Ingatkan via WA</a>
+                                <a href="{{ $p->linkPengingatWa() }}" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 transition">Ingatkan via WA</a>
                             </li>
                         @empty
-                            <li class="py-3 text-sm text-gray-500">Tidak ada tagihan yang jatuh tempo minggu ini.</li>
+                            <li class="py-4 text-sm text-slate-500 text-center">Tidak ada tagihan yang jatuh tempo minggu ini.</li>
                         @endforelse
                     </ul>
                 </div>
