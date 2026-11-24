@@ -22,6 +22,16 @@
                         <x-nav-link :href="route('admin.unit.index')" :active="request()->routeIs('admin.unit.*')">
                             Unit
                         </x-nav-link>
+                        <x-nav-link :href="route('admin.penyewa.index')" :active="request()->routeIs('admin.penyewa.*')">
+                            Penyewa
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.kontrak.index')" :active="request()->routeIs('admin.kontrak.*')">
+                            Kontrak
+                        </x-nav-link>
+                    @else
+                        <x-nav-link :href="route('penyewa.pengajuan.create')" :active="request()->routeIs('penyewa.pengajuan.*')">
+                            Ajukan Sewa
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -84,6 +94,16 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.unit.index')" :active="request()->routeIs('admin.unit.*')">
                     Unit
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.penyewa.index')" :active="request()->routeIs('admin.penyewa.*')">
+                    Penyewa
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.kontrak.index')" :active="request()->routeIs('admin.kontrak.*')">
+                    Kontrak
+                </x-responsive-nav-link>
+            @else
+                <x-responsive-nav-link :href="route('penyewa.pengajuan.create')" :active="request()->routeIs('penyewa.pengajuan.*')">
+                    Ajukan Sewa
                 </x-responsive-nav-link>
             @endif
         </div>

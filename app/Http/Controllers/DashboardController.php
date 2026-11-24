@@ -113,9 +113,14 @@ class DashboardController extends Controller
             ->latest('jatuh_tempo')
             ->first();
 
+        $kontrakDitolak = ! $kontrak
+            ? $penyewa?->kontrak()->with('unit.lokasi')->where('status', StatusKontrak::Ditolak)->latest()->first()
+            : null;
+
         return view('penyewa.dashboard', [
             'penyewa' => $penyewa,
             'kontrak' => $kontrak,
+            'kontrakDitolak' => $kontrakDitolak,
             'tagihanBerikut' => $tagihanBerikut,
             'pembayaranTerakhir' => $pembayaranTerakhir,
             'sisaHari' => $kontrak && $kontrak->status === StatusKontrak::Aktif

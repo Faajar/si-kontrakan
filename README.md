@@ -28,7 +28,7 @@ Login bisa memakai **email atau nomor WhatsApp** + kata sandi. Registrasi publik
 | Minggu | Isi | Status |
 | --- | --- | --- |
 | 3 | Skema database semua entitas, autentikasi multi-peran, login email/WA, dashboard pemilik & penyewa, CRUD Lokasi & Unit, pengingat tagihan wa.me, seeder data contoh, feature test | ✅ Selesai |
-| berikutnya | CRUD Penyewa + unggah KTP, pengajuan & persetujuan kontrak sewa | ⏳ |
+| 4 | CRUD Penyewa + unggah KTP, pengajuan & persetujuan kontrak sewa (+ dokumen perjanjian, update status unit & tagihan awal otomatis) | ✅ Selesai |
 | berikutnya | Tagihan & pembayaran: unggah bukti bayar, verifikasi lunas/nunggak, riwayat | ⏳ |
 | berikutnya | Laporan kerusakan penyewa, pencatatan biaya perbaikan & upgrade | ⏳ |
 | berikutnya | Laporan keuangan + filter + ekspor PDF/Excel, kalender sewa | ⏳ |

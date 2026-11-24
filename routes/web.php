@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\KontrakController;
 use App\Http\Controllers\Admin\LokasiController;
+use App\Http\Controllers\Admin\PenyewaController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Penyewa\PengajuanKontrakController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +26,23 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('lokasi', LokasiController::class)->parameters(['lokasi' => 'lokasi']);
     Route::resource('unit', UnitController::class);
+
+    Route::resource('penyewa', PenyewaController::class)->parameters(['penyewa' => 'penyewa']);
+    Route::get('penyewa/{penyewa}/ktp', [PenyewaController::class, 'ktp'])->name('penyewa.ktp');
+
+    Route::resource('kontrak', KontrakController::class)->parameters(['kontrak' => 'kontrak']);
+    Route::post('kontrak/{kontrak}/setujui', [KontrakController::class, 'setujui'])->name('kontrak.setujui');
+    Route::post('kontrak/{kontrak}/tolak', [KontrakController::class, 'tolak'])->name('kontrak.tolak');
+    Route::post('kontrak/{kontrak}/selesai', [KontrakController::class, 'selesai'])->name('kontrak.selesai');
+    Route::get('kontrak/{kontrak}/perjanjian', [KontrakController::class, 'perjanjian'])->name('kontrak.perjanjian');
+});
+
+// Modul penyewa: pengajuan kontrak & dokumen pribadi.
+Route::middleware(['auth', 'role:penyewa'])->prefix('penyewa')->name('penyewa.')->group(function () {
+    Route::get('pengajuan', [PengajuanKontrakController::class, 'create'])->name('pengajuan.create');
+    Route::post('pengajuan', [PengajuanKontrakController::class, 'store'])->name('pengajuan.store');
+    Route::get('ktp', [PengajuanKontrakController::class, 'ktp'])->name('ktp');
+    Route::get('kontrak/{kontrak}/perjanjian', [PengajuanKontrakController::class, 'perjanjian'])->name('kontrak.perjanjian');
 });
 
 require __DIR__.'/auth.php';

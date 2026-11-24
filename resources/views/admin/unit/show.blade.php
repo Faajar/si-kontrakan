@@ -53,9 +53,18 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white shadow-sm rounded-lg p-6">
-                    <h3 class="font-semibold text-gray-800">Penyewa saat ini</h3>
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-semibold text-gray-800">Penyewa saat ini</h3>
+                        @if ($unit->kontrakAktif)
+                            <a href="{{ route('admin.kontrak.show', $unit->kontrakAktif) }}" class="text-xs text-indigo-600 hover:underline">Lihat kontrak</a>
+                        @else
+                            <a href="{{ route('admin.kontrak.create', ['unit_id' => $unit->id]) }}" class="text-xs text-indigo-600 hover:underline">+ Buat kontrak</a>
+                        @endif
+                    </div>
                     @if ($unit->kontrakAktif)
-                        <p class="mt-2 text-gray-900">{{ $unit->kontrakAktif->penyewa->nama }}</p>
+                        <p class="mt-2 text-gray-900">
+                            <a href="{{ route('admin.penyewa.show', $unit->kontrakAktif->penyewa) }}" class="hover:underline font-medium">{{ $unit->kontrakAktif->penyewa->nama }}</a>
+                        </p>
                         <p class="text-sm text-gray-600">
                             {{ $unit->kontrakAktif->periode->label() }} ·
                             {{ $unit->kontrakAktif->tanggal_mulai->translatedFormat('d M Y') }} – {{ $unit->kontrakAktif->tanggal_selesai->translatedFormat('d M Y') }}
