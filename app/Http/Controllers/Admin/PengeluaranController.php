@@ -97,4 +97,3 @@ class PengeluaranController extends Controller
         return redirect()->route('admin.pengeluaran.index')->with('success', 'Data pengeluaran berhasil dihapus.');
     }
 }
-

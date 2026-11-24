@@ -136,4 +136,3 @@ class PengeluaranTest extends TestCase
         $this->assertDatabaseMissing('pengeluaran', ['id' => $pengeluaran->id]);
     }
 }
-

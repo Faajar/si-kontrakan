@@ -231,4 +231,3 @@ class LaporanKeuanganController extends Controller
         ];
     }
 }
-

@@ -62,4 +62,19 @@ class Unit extends Model
     {
         return $this->hasMany(Pengeluaran::class);
     }
+
+    public function scopeKosong($query)
+    {
+        return $query->where('status', StatusUnit::Kosong);
+    }
+
+    public function scopeTerisi($query)
+    {
+        return $query->where('status', StatusUnit::Terisi);
+    }
+
+    public function scopeDalamPerbaikan($query)
+    {
+        return $query->where('status', StatusUnit::Perbaikan);
+    }
 }

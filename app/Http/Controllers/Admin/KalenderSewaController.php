@@ -170,4 +170,3 @@ class KalenderSewaController extends Controller
         ]);
     }
 }
-

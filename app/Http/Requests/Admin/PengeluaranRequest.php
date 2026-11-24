@@ -35,4 +35,3 @@ class PengeluaranRequest extends FormRequest
         ];
     }
 }
-

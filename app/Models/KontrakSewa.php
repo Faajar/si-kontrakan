@@ -55,4 +55,10 @@ class KontrakSewa extends Model
     {
         return $query->where('status', StatusKontrak::Diajukan);
     }
+
+    public function scopeSegeraBerakhir($query, int $hari = 30)
+    {
+        return $query->where('status', StatusKontrak::Aktif)
+            ->whereBetween('tanggal_selesai', [now()->toDateString(), now()->addDays($hari)->toDateString()]);
+    }
 }

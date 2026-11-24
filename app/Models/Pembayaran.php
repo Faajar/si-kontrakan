@@ -52,6 +52,21 @@ class Pembayaran extends Model
         return $query->where('status', StatusPembayaran::Nunggak)->whereNotNull('bukti_bayar');
     }
 
+    public function scopePeriodeBayar($query, $dari, $sampai)
+    {
+        return $query->where(function ($q) use ($dari, $sampai) {
+            $q->whereBetween('tanggal_bayar', [$dari, $sampai])
+                ->orWhere(fn ($sub) => $sub->whereNull('tanggal_bayar')->whereBetween('jatuh_tempo', [$dari, $sampai]));
+        });
+    }
+
+    public function scopeLewatJatuhTempo($query, $tanggal = null)
+    {
+        $tanggal = $tanggal ?: now()->toDateString();
+
+        return $query->where('status', StatusPembayaran::Nunggak)->whereDate('jatuh_tempo', '<', $tanggal);
+    }
+
     /** Penyewa sudah unggah bukti tapi pemilik belum menetapkan lunas. */
     public function menungguVerifikasi(): bool
     {

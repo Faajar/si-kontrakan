@@ -138,4 +138,3 @@ class LaporanKeuanganTest extends TestCase
             ->assertSee('Cetak / Simpan sebagai PDF');
     }
 }
-
