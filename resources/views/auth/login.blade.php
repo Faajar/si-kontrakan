@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-5">
         <h1 class="text-lg font-bold text-slate-900">Masuk ke Akun</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Gunakan email atau nomor WhatsApp yang terdaftar.</p>
+        <p class="text-xs text-slate-500 mt-0.5">Gunakan email, username, atau nomor WhatsApp yang terdaftar.</p>
     </div>
 
     <!-- Session Status -->
@@ -10,10 +10,10 @@
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
 
-        <!-- Email / WhatsApp -->
+        <!-- Email / Username / WhatsApp -->
         <div>
-            <x-input-label for="email" value="Email / No. WhatsApp" />
-            <x-text-input id="email" class="block mt-1 w-full" type="text" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="nama@email.com atau 0812xxxxxxxx" />
+            <x-input-label for="email" value="Email / Username / No. WhatsApp" />
+            <x-text-input id="email" class="block mt-1 w-full" type="text" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="email, username, atau 0812xxxxxxxx" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 

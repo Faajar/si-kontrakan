@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use App\Support\Phone;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -29,7 +30,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Bisa diisi email atau nomor WhatsApp.
+            // Bisa diisi email, username, atau nomor WhatsApp.
             'email' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ];
@@ -54,28 +55,46 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if (! Auth::user()->is_active) {
+            Auth::guard('web')->logout();
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda telah dinonaktifkan. Silakan hubungi pemilik kontrakan.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 
     /**
-     * Kredensial login: kolom email kalau isinya email, selain itu nomor WhatsApp.
+     * Kredensial login: email, nomor WhatsApp, atau username terdaftar.
      *
-     * Null kalau isian bukan email maupun nomor yang valid (mencegah
-     * where no_whatsapp IS NULL mencocokkan akun tanpa nomor WA).
+     * Null kalau isian bukan email, bukan nomor WA valid, dan bukan username yang ada
+     * (mencegah where kolom IS NULL mencocokkan akun tanpa nomor WA/username).
      *
      * @return array<string, string>|null
      */
     protected function credentials(): ?array
     {
         $login = $this->string('email')->trim()->value();
+        $password = $this->string('password')->value();
 
         if (filter_var($login, FILTER_VALIDATE_EMAIL)) {
-            return ['email' => Str::lower($login), 'password' => $this->string('password')->value()];
+            return ['email' => Str::lower($login), 'password' => $password];
         }
 
         $wa = Phone::normalize($login);
+        if ($wa !== null) {
+            return ['no_whatsapp' => $wa, 'password' => $password];
+        }
 
-        return $wa === null ? null : ['no_whatsapp' => $wa, 'password' => $this->string('password')->value()];
+        $username = Str::lower($login);
+        if (preg_match('/^[a-z0-9_.-]{3,50}$/', $username) && User::whereNotNull('username')->where('username', $username)->exists()) {
+            return ['username' => $username, 'password' => $password];
+        }
+
+        return null;
     }
 
     /**
@@ -106,13 +125,11 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        // Pakai identitas yang sudah dinormalisasi, supaya "0811-..." dan
-        // "+62811..." (akun yang sama) berbagi jatah percobaan yang sama.
         $login = $this->string('email')->trim()->value();
 
         $id = filter_var($login, FILTER_VALIDATE_EMAIL)
             ? Str::lower($login)
-            : (Phone::normalize($login) ?? 'invalid');
+            : (Phone::normalize($login) ?? Str::lower($login));
 
         return Str::transliterate($id.'|'.$this->ip());
     }
