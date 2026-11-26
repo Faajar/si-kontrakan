@@ -5,3 +5,15 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* Hindari panah ganda pada elemen <select> (bawaan browser + chevron @tailwindcss/forms). */
+select:not([multiple]):not([size]) {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    padding-right: 2.25rem;
+}
+
+select::-ms-expand {
+    display: none;
+}

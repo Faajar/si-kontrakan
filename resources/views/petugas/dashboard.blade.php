@@ -68,11 +68,11 @@
 
                 <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 space-y-3">
                     <h3 class="font-semibold text-sm text-slate-900">Perbaikan per Status</h3>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <div class="grid grid-cols-2 gap-2 text-center">
                         @foreach ($perbaikanPerStatus as $stLabel => $jml)
-                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-2.5">
+                            <div class="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
                                 <p class="text-lg font-bold text-slate-900">{{ $jml }}</p>
-                                <p class="text-[11px] text-slate-500">{{ $stLabel }}</p>
+                                <p class="text-[11px] text-slate-500 truncate">{{ $stLabel }}</p>
                             </div>
                         @endforeach
                     </div>

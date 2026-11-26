@@ -33,7 +33,7 @@
             <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-4">
                 <form method="GET" action="{{ route('admin.kalender.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                     <div>
-                        <x-input-label for="bulan" value="Pilih Bulan &amp; Tahun" />
+                        <x-input-label for="bulan" value="Pilih Bulan & Tahun" />
                         <x-text-input id="bulan" name="bulan" type="month" class="mt-1 block w-full text-xs" :value="$filter['bulan'] ?? $currentMonth->format('Y-m')" />
                     </div>
                     <div>
