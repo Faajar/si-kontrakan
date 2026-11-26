@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tagihan & Riwayat Pembayaran</h2>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tagihan &amp; Riwayat Pembayaran</h2>
     </x-slot>
 
     <div class="py-8">
@@ -15,6 +15,42 @@
                     <p class="mt-1 text-xl font-semibold text-green-700">{{ rupiah($totalLunas) }}</p>
                 </div>
             </div>
+
+            {{-- Informasi Rekening Tujuan Transfer (Laporan Progres 3.5) --}}
+            @if (! empty($rekeningTransfer))
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-lg p-4">
+                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Informasi Rekening Tujuan Transfer</p>
+                    <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        @foreach ($rekeningTransfer as $rek)
+                            <div class="bg-white rounded-md border border-emerald-100 px-3.5 py-2.5">
+                                <p class="font-semibold text-slate-900">{{ $rek['bank'] }} — <span class="font-mono text-emerald-700">{{ $rek['nomor'] }}</span></p>
+                                <p class="text-xs text-slate-500">a.n. {{ $rek['atas_nama'] }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            {{-- Filter Riwayat Pembayaran --}}
+            <form method="GET" action="{{ route('penyewa.pembayaran.index') }}" class="bg-white shadow-sm rounded-lg p-4 flex flex-wrap items-end gap-3">
+                <div>
+                    <x-input-label for="status" value="Status Tagihan" />
+                    <select id="status" name="status" class="mt-1 rounded-md border-gray-300 shadow-sm text-sm">
+                        <option value="">Semua status</option>
+                        <option value="nunggak" @selected(($filter['status'] ?? null) === 'nunggak')>Belum Lunas</option>
+                        <option value="menunggu" @selected(($filter['status'] ?? null) === 'menunggu')>Menunggu Verifikasi</option>
+                        <option value="lunas" @selected(($filter['status'] ?? null) === 'lunas')>Lunas</option>
+                    </select>
+                </div>
+                <div>
+                    <x-input-label for="bulan" value="Bulan Jatuh Tempo" />
+                    <input id="bulan" name="bulan" type="month" value="{{ $filter['bulan'] ?? '' }}" class="mt-1 rounded-md border-gray-300 shadow-sm text-sm">
+                </div>
+                <x-secondary-button type="submit">Filter</x-secondary-button>
+                @if (!empty($filter['status']) || !empty($filter['bulan']))
+                    <a href="{{ route('penyewa.pembayaran.index') }}" class="text-sm text-gray-600 hover:underline pb-2">Reset</a>
+                @endif
+            </form>
 
             @if ($errors->any())
                 <div class="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">

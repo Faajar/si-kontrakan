@@ -8,10 +8,12 @@
             <div class="flex items-center gap-3">
                 @if ($pembayaran->status === \App\Enums\StatusPembayaran::Nunggak)
                     <a href="{{ $pembayaran->linkPengingatWa() }}" target="_blank" rel="noopener" class="inline-flex items-center rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700">Ingatkan via WA</a>
-                    <form method="POST" action="{{ route('admin.pembayaran.destroy', $pembayaran) }}" onsubmit="return confirm('Hapus tagihan ini?')">
-                        @csrf @method('DELETE')
-                        <button class="text-sm text-red-600 hover:underline">Hapus</button>
-                    </form>
+                    @if (Auth::user()->isAdmin())
+                        <form method="POST" action="{{ route('admin.pembayaran.destroy', $pembayaran) }}" onsubmit="return confirm('Hapus tagihan ini?')">
+                            @csrf @method('DELETE')
+                            <button class="text-sm text-red-600 hover:underline">Hapus</button>
+                        </form>
+                    @endif
                 @endif
             </div>
         </div>

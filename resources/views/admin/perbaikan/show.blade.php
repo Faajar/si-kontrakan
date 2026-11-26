@@ -7,10 +7,12 @@
             </h2>
             <div class="flex items-center gap-3">
                 <a href="{{ route('admin.perbaikan.edit', $perbaikan) }}" class="text-sm text-indigo-600 hover:underline">Ubah</a>
-                <form method="POST" action="{{ route('admin.perbaikan.destroy', $perbaikan) }}" onsubmit="return confirm('Hapus catatan perbaikan ini beserta rincian biayanya?')">
-                    @csrf @method('DELETE')
-                    <button class="text-sm text-red-600 hover:underline">Hapus</button>
-                </form>
+                @if (Auth::user()->isAdmin())
+                    <form method="POST" action="{{ route('admin.perbaikan.destroy', $perbaikan) }}" onsubmit="return confirm('Hapus catatan perbaikan ini beserta rincian biayanya?')">
+                        @csrf @method('DELETE')
+                        <button class="text-sm text-red-600 hover:underline">Hapus</button>
+                    </form>
+                @endif
             </div>
         </div>
     </x-slot>

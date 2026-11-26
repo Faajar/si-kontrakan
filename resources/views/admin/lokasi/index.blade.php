@@ -7,7 +7,18 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+            <form method="GET" class="bg-white shadow-sm rounded-lg p-4 flex flex-wrap items-end gap-3">
+                <div class="flex-1 min-w-[200px]">
+                    <x-input-label for="q" value="Cari Nama Lokasi / Alamat / Lingkungan" />
+                    <x-text-input id="q" name="q" type="text" class="mt-1 block w-full text-sm" :value="$cari ?? ''" placeholder="Telukjambe, Puseurjaya..." />
+                </div>
+                <x-secondary-button type="submit">Cari</x-secondary-button>
+                @if (! empty($cari))
+                    <a href="{{ route('admin.lokasi.index') }}" class="text-sm text-gray-600 hover:underline pb-2">Reset</a>
+                @endif
+            </form>
+
             <div class="bg-white shadow-sm rounded-lg overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead class="bg-gray-50 text-left text-gray-600">

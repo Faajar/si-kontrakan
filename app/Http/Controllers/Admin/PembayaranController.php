@@ -7,9 +7,11 @@ use App\Enums\StatusKontrak;
 use App\Enums\StatusPembayaran;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PembayaranRequest;
+use App\Models\ActivityLog;
 use App\Models\KontrakSewa;
 use App\Models\Pembayaran;
 use App\Models\Unit;
+use App\Notifications\StatusTransaksiNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -22,12 +24,23 @@ class PembayaranController extends Controller
     public function index(Request $request): View
     {
         $filter = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in(['menunggu', 'nunggak', 'lunas'])],
             'unit_id' => ['nullable', 'integer'],
             'bulan' => ['nullable', 'regex:/^\d{4}-\d{2}$/'],
+            'dari_tanggal' => ['nullable', 'date'],
+            'sampai_tanggal' => ['nullable', 'date', 'after_or_equal:dari_tanggal'],
         ]);
 
         $query = Pembayaran::with(['kontrak.unit.lokasi', 'kontrak.penyewa'])
+            ->when($filter['q'] ?? null, function ($q, $search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('catatan', 'like', "%{$search}%")
+                        ->orWhereHas('kontrak.penyewa', fn ($p) => $p->where('nama', 'like', "%{$search}%")->orWhere('no_whatsapp', 'like', "%{$search}%"))
+                        ->orWhereHas('kontrak.unit', fn ($u) => $u->where('nomor_unit', 'like', "%{$search}%")
+                            ->orWhereHas('lokasi', fn ($l) => $l->where('nama', 'like', "%{$search}%")));
+                });
+            })
             ->when(($filter['status'] ?? null) === 'menunggu', fn ($q) => $q->where('status', StatusPembayaran::Nunggak)->whereNotNull('bukti_bayar'))
             ->when(($filter['status'] ?? null) === 'nunggak', fn ($q) => $q->where('status', StatusPembayaran::Nunggak))
             ->when(($filter['status'] ?? null) === 'lunas', fn ($q) => $q->where('status', StatusPembayaran::Lunas))
@@ -35,7 +48,9 @@ class PembayaranController extends Controller
             ->when($filter['bulan'] ?? null, function ($q, $bulan) {
                 [$tahun, $bln] = explode('-', $bulan);
                 $q->whereYear('jatuh_tempo', (int) $tahun)->whereMonth('jatuh_tempo', (int) $bln);
-            });
+            })
+            ->when($filter['dari_tanggal'] ?? null, fn ($q, $d) => $q->whereDate('jatuh_tempo', '>=', $d))
+            ->when($filter['sampai_tanggal'] ?? null, fn ($q, $d) => $q->whereDate('jatuh_tempo', '<=', $d));
 
         $pembayaran = $query
             ->orderByRaw('CASE WHEN status = ? AND bukti_bayar IS NOT NULL THEN 0 WHEN status = ? THEN 1 ELSE 2 END', [
@@ -85,6 +100,9 @@ class PembayaranController extends Controller
         }
 
         $pembayaran = Pembayaran::create($data);
+        $pembayaran->load(['kontrak.unit', 'kontrak.penyewa.user']);
+
+        ActivityLog::catat('tambah_tagihan', 'Pembayaran', "Menambahkan tagihan unit {$pembayaran->kontrak->unit->nomor_unit} jatuh tempo {$pembayaran->jatuh_tempo->format('Y-m-d')}.");
 
         return redirect()->route('admin.pembayaran.show', $pembayaran)->with('success', 'Tagihan berhasil ditambahkan.');
     }
@@ -116,6 +134,15 @@ class PembayaranController extends Controller
             'catatan' => $validated['catatan'] ?? $pembayaran->catatan,
         ]);
 
+        $pembayaran->load(['kontrak.unit', 'kontrak.penyewa.user']);
+        $pembayaran->kontrak?->penyewa?->user?->notify(new StatusTransaksiNotification(
+            judul: 'Pembayaran Terverifikasi Lunas',
+            pesan: "Tagihan unit {$pembayaran->kontrak->unit->nomor_unit} jatuh tempo {$pembayaran->jatuh_tempo->translatedFormat('d M Y')} telah diverifikasi Lunas.",
+            tautan: route('penyewa.pembayaran.index', absolute: false),
+            kategori: 'success',
+        ));
+        ActivityLog::catat('verifikasi_pembayaran', 'Pembayaran', "Memverifikasi lunas tagihan unit {$pembayaran->kontrak->unit->nomor_unit} ({$pembayaran->kontrak->penyewa->nama}).");
+
         return redirect()->route('admin.pembayaran.show', $pembayaran)->with('success', 'Pembayaran berhasil diverifikasi sebagai Lunas.');
     }
 
@@ -144,11 +171,22 @@ class PembayaranController extends Controller
             'catatan' => $validated['catatan'],
         ]);
 
+        $pembayaran->load(['kontrak.unit', 'kontrak.penyewa.user']);
+        $pembayaran->kontrak?->penyewa?->user?->notify(new StatusTransaksiNotification(
+            judul: 'Bukti Pembayaran Ditolak',
+            pesan: "Bukti bayar unit {$pembayaran->kontrak->unit->nomor_unit} ditolak: {$validated['catatan']}",
+            tautan: route('penyewa.pembayaran.index', absolute: false),
+            kategori: 'danger',
+        ));
+        ActivityLog::catat('tolak_bukti_bayar', 'Pembayaran', "Menolak bukti bayar unit {$pembayaran->kontrak->unit->nomor_unit}: {$validated['catatan']}");
+
         return redirect()->route('admin.pembayaran.show', $pembayaran)->with('success', 'Bukti bayar ditolak. Penyewa dapat mengunggah ulang bukti yang valid.');
     }
 
-    public function batalkanLunas(Pembayaran $pembayaran): RedirectResponse
+    public function batalkanLunas(Request $request, Pembayaran $pembayaran): RedirectResponse
     {
+        abort_unless($request->user()?->isAdmin(), 403);
+
         if ($pembayaran->status !== StatusPembayaran::Lunas) {
             return back()->with('error', 'Tagihan ini belum berstatus Lunas.');
         }
@@ -158,11 +196,15 @@ class PembayaranController extends Controller
             'diverifikasi_pada' => null,
         ]);
 
+        ActivityLog::catat('batalkan_lunas', 'Pembayaran', "Membatalkan status lunas tagihan #{$pembayaran->id}.");
+
         return redirect()->route('admin.pembayaran.show', $pembayaran)->with('success', 'Status pembayaran dikembalikan menjadi Nunggak.');
     }
 
-    public function destroy(Pembayaran $pembayaran): RedirectResponse
+    public function destroy(Request $request, Pembayaran $pembayaran): RedirectResponse
     {
+        abort_unless($request->user()?->isAdmin(), 403);
+
         if ($pembayaran->status === StatusPembayaran::Lunas) {
             return back()->with('error', 'Pembayaran yang sudah lunas tidak bisa dihapus.');
         }
@@ -172,6 +214,8 @@ class PembayaranController extends Controller
         }
 
         $pembayaran->delete();
+
+        ActivityLog::catat('hapus_tagihan', 'Pembayaran', "Menghapus tagihan belum lunas #{$pembayaran->id}.");
 
         return redirect()->route('admin.pembayaran.index')->with('success', 'Tagihan berhasil dihapus.');
     }

@@ -1,13 +1,38 @@
 <x-app-layout>
     <x-slot name="header">
-        <div>
-            <h2 class="font-bold text-xl text-slate-900 leading-tight">Dashboard Penyewa</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Pantau kontrak sewa, tagihan, dan layanan hunian Anda.</p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="font-bold text-xl text-slate-900 leading-tight">Dashboard Penyewa</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Pantau kontrak sewa, jadwal tagihan, dan pelaporan fasilitas hunian Anda.</p>
+            </div>
+            <a href="{{ route('penyewa.unit.index') }}" class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                Lihat Semua Unit
+            </a>
         </div>
     </x-slot>
 
     <div class="py-6">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            {{-- Ringkasan Angka Penyewa per Status (W8) --}}
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-4">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Tagihan Lunas</p>
+                    <p class="mt-1 text-xl font-bold text-emerald-700">{{ $ringkasanPenyewa['tagihan_lunas'] ?? 0 }}</p>
+                </div>
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-4">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Tagihan Berjalan</p>
+                    <p class="mt-1 text-xl font-bold {{ ($ringkasanPenyewa['tagihan_nunggak'] ?? 0) > 0 ? 'text-amber-600' : 'text-slate-900' }}">{{ $ringkasanPenyewa['tagihan_nunggak'] ?? 0 }}</p>
+                </div>
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-4">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Kerusakan Diproses</p>
+                    <p class="mt-1 text-xl font-bold text-slate-900">{{ $ringkasanPenyewa['laporan_aktif'] ?? 0 }}</p>
+                </div>
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-4">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Perbaikan Selesai</p>
+                    <p class="mt-1 text-xl font-bold text-emerald-700">{{ $ringkasanPenyewa['laporan_selesai'] ?? 0 }}</p>
+                </div>
+            </div>
+
             @if (! $kontrak)
                 @if ($kontrakDitolak)
                     <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3.5 text-sm text-red-900">
@@ -20,9 +45,10 @@
 
                 <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6 sm:p-8">
                     <p class="text-lg font-bold text-slate-900">Halo, {{ Auth::user()->name }}.</p>
-                    <p class="mt-1.5 text-sm text-slate-600">Anda belum punya kontrak sewa aktif. Pilih unit kosong yang tersedia dan ajukan kontrak sewa secara online.</p>
-                    <div class="mt-5">
+                    <p class="mt-1.5 text-sm text-slate-600">Anda belum punya kontrak sewa aktif. Cek daftar unit kosong yang tersedia dan ajukan kontrak sewa secara online.</p>
+                    <div class="mt-5 flex flex-wrap gap-3">
                         <a href="{{ route('penyewa.pengajuan.create') }}" class="inline-flex items-center rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-emerald-700 transition shadow-sm">Ajukan Sewa Unit</a>
+                        <a href="{{ route('penyewa.unit.index') }}" class="inline-flex items-center rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-slate-700 hover:bg-slate-50 transition">Cek Ketersediaan Unit</a>
                     </div>
                 </div>
             @else

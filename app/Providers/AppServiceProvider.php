@@ -27,15 +27,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer('layouts.navigation', function ($view) {
-            if (auth()->check() && auth()->user()->isAdmin()) {
-                if (Schema::hasTable('pembayaran') && Schema::hasTable('kontrak_sewa') && Schema::hasTable('perbaikan')) {
-                    $view->with([
-                        'navMenungguVerifikasi' => Pembayaran::where('status', StatusPembayaran::Nunggak)->whereNotNull('bukti_bayar')->count(),
-                        'navPengajuanKontrak' => KontrakSewa::where('status', StatusKontrak::Diajukan)->count(),
-                        'navLaporanKerusakan' => Perbaikan::where('status', StatusPerbaikan::Dilaporkan)->count(),
-                    ]);
-                }
+        View::composer(['layouts.navigation', 'layouts.app'], function ($view) {
+            if (! auth()->check()) {
+                return;
+            }
+
+            $user = auth()->user();
+            $shared = [];
+
+            if (Schema::hasTable('notifications')) {
+                $shared['navNotifikasiBelumDibaca'] = $user->unreadNotifications()->count();
+            }
+
+            if ($user->isStaff() && Schema::hasTable('pembayaran') && Schema::hasTable('kontrak_sewa') && Schema::hasTable('perbaikan')) {
+                $shared['navMenungguVerifikasi'] = Pembayaran::where('status', StatusPembayaran::Nunggak)->whereNotNull('bukti_bayar')->count();
+                $shared['navPengajuanKontrak'] = KontrakSewa::where('status', StatusKontrak::Diajukan)->count();
+                $shared['navLaporanKerusakan'] = Perbaikan::where('status', StatusPerbaikan::Dilaporkan)->count();
+            }
+
+            if ($shared !== []) {
+                $view->with($shared);
             }
         });
     }

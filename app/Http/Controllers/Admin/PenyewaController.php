@@ -91,6 +91,8 @@ class PenyewaController extends Controller
 
     public function destroy(Penyewa $penyewa): RedirectResponse
     {
+        abort_unless(request()->user()?->isAdmin(), 403);
+
         if ($penyewa->kontrak()->exists()) {
             return back()->with('error', 'Penyewa punya riwayat kontrak, tidak bisa dihapus.');
         }

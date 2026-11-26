@@ -5,10 +5,12 @@
             <div class="flex items-center gap-3">
                 <a href="{{ route('admin.kontrak.create', ['penyewa_id' => $penyewa->id]) }}" class="inline-flex items-center rounded-md bg-gray-800 px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-gray-700">Buat Kontrak</a>
                 <a href="{{ route('admin.penyewa.edit', $penyewa) }}" class="text-sm text-indigo-600 hover:underline">Ubah</a>
-                <form method="POST" action="{{ route('admin.penyewa.destroy', $penyewa) }}" onsubmit="return confirm('Hapus data penyewa ini?')">
-                    @csrf @method('DELETE')
-                    <button class="text-sm text-red-600 hover:underline">Hapus</button>
-                </form>
+                @if (Auth::user()->isAdmin())
+                    <form method="POST" action="{{ route('admin.penyewa.destroy', $penyewa) }}" onsubmit="return confirm('Hapus data penyewa ini?')">
+                        @csrf @method('DELETE')
+                        <button class="text-sm text-red-600 hover:underline">Hapus</button>
+                    </form>
+                @endif
             </div>
         </div>
     </x-slot>

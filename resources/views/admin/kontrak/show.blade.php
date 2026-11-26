@@ -7,7 +7,7 @@
             </h2>
             <div class="flex items-center gap-3">
                 <a href="{{ route('admin.kontrak.edit', $kontrak) }}" class="text-sm text-indigo-600 hover:underline">Ubah</a>
-                @if ($kontrak->status !== \App\Enums\StatusKontrak::Aktif)
+                @if (Auth::user()->isAdmin() && $kontrak->status !== \App\Enums\StatusKontrak::Aktif)
                     <form method="POST" action="{{ route('admin.kontrak.destroy', $kontrak) }}" onsubmit="return confirm('Hapus kontrak ini?')">
                         @csrf @method('DELETE')
                         <button class="text-sm text-red-600 hover:underline">Hapus</button>

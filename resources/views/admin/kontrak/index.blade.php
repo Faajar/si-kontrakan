@@ -15,7 +15,11 @@
                 </div>
             @endif
 
-            <form method="GET" class="flex flex-wrap items-end gap-3">
+            <form method="GET" class="bg-white shadow-sm rounded-lg p-4 flex flex-wrap items-end gap-3">
+                <div class="flex-1 min-w-[200px]">
+                    <x-input-label for="q" value="Cari Penyewa / Unit / NIK" />
+                    <x-text-input id="q" name="q" type="text" class="mt-1 block w-full text-sm" :value="$filter['q'] ?? ''" placeholder="Nama penyewa, unit, lokasi..." />
+                </div>
                 <div>
                     <x-input-label for="status" value="Status" />
                     <select id="status" name="status" class="mt-1 rounded-md border-gray-300 shadow-sm text-sm">
@@ -34,8 +38,16 @@
                         @endforeach
                     </select>
                 </div>
+                <div>
+                    <x-input-label for="dari_tanggal" value="Mulai dari" />
+                    <input id="dari_tanggal" name="dari_tanggal" type="date" value="{{ $filter['dari_tanggal'] ?? '' }}" class="mt-1 rounded-md border-gray-300 shadow-sm text-sm">
+                </div>
+                <div>
+                    <x-input-label for="sampai_tanggal" value="Sampai" />
+                    <input id="sampai_tanggal" name="sampai_tanggal" type="date" value="{{ $filter['sampai_tanggal'] ?? '' }}" class="mt-1 rounded-md border-gray-300 shadow-sm text-sm">
+                </div>
                 <x-secondary-button type="submit">Filter</x-secondary-button>
-                @if (! empty($filter['status']) || ! empty($filter['unit_id']))
+                @if (! empty($filter['q']) || ! empty($filter['status']) || ! empty($filter['unit_id']) || ! empty($filter['dari_tanggal']) || ! empty($filter['sampai_tanggal']))
                     <a href="{{ route('admin.kontrak.index') }}" class="text-sm text-gray-600 hover:underline pb-2">Reset</a>
                 @endif
             </form>

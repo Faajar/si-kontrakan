@@ -2,13 +2,15 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">Unit {{ $unit->nomor_unit }} <x-status-unit :status="$unit->status" class="ms-2 align-middle" /></h2>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('admin.unit.edit', $unit) }}" class="text-sm text-indigo-600 hover:underline">Ubah</a>
-                <form method="POST" action="{{ route('admin.unit.destroy', $unit) }}" onsubmit="return confirm('Hapus unit ini?')">
-                    @csrf @method('DELETE')
-                    <button class="text-sm text-red-600 hover:underline">Hapus</button>
-                </form>
-            </div>
+            @if (Auth::user()->isAdmin())
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('admin.unit.edit', $unit) }}" class="text-sm text-indigo-600 hover:underline">Ubah</a>
+                    <form method="POST" action="{{ route('admin.unit.destroy', $unit) }}" onsubmit="return confirm('Hapus unit ini?')">
+                        @csrf @method('DELETE')
+                        <button class="text-sm text-red-600 hover:underline">Hapus</button>
+                    </form>
+                </div>
+            @endif
         </div>
     </x-slot>
 
@@ -18,7 +20,13 @@
                 <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                     <div class="col-span-2">
                         <dt class="text-gray-500">Lokasi</dt>
-                        <dd class="text-gray-900"><a href="{{ route('admin.lokasi.show', $unit->lokasi) }}" class="hover:underline">{{ $unit->lokasi->nama }}</a></dd>
+                        <dd class="text-gray-900">
+                            @if (Auth::user()->isAdmin())
+                                <a href="{{ route('admin.lokasi.show', $unit->lokasi) }}" class="hover:underline">{{ $unit->lokasi->nama }}</a>
+                            @else
+                                {{ $unit->lokasi->nama }} — <span class="text-gray-500">{{ $unit->lokasi->alamat }}</span>
+                            @endif
+                        </dd>
                     </div>
                     <div>
                         <dt class="text-gray-500">Tarif bulanan</dt>

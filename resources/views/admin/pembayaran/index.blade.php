@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tagihan & Pembayaran</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tagihan &amp; Pembayaran</h2>
             <a href="{{ route('admin.pembayaran.create') }}" class="inline-flex items-center rounded-md bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-gray-700">Tambah Tagihan</a>
         </div>
     </x-slot>
@@ -15,7 +15,11 @@
                 </div>
             @endif
 
-            <form method="GET" class="flex flex-wrap items-end gap-3">
+            <form method="GET" class="bg-white shadow-sm rounded-lg p-4 flex flex-wrap items-end gap-3">
+                <div class="flex-1 min-w-[180px]">
+                    <x-input-label for="q" value="Cari Penyewa / Unit / Catatan" />
+                    <x-text-input id="q" name="q" type="text" class="mt-1 block w-full text-sm" :value="$filter['q'] ?? ''" placeholder="Nama penyewa, unit..." />
+                </div>
                 <div>
                     <x-input-label for="status" value="Status" />
                     <select id="status" name="status" class="mt-1 rounded-md border-gray-300 shadow-sm text-sm">
@@ -35,11 +39,19 @@
                     </select>
                 </div>
                 <div>
-                    <x-input-label for="bulan" value="Bulan jatuh tempo" />
+                    <x-input-label for="bulan" value="Bulan" />
                     <input id="bulan" name="bulan" type="month" value="{{ $filter['bulan'] ?? '' }}" class="mt-1 rounded-md border-gray-300 shadow-sm text-sm">
                 </div>
+                <div>
+                    <x-input-label for="dari_tanggal" value="Dari Tgl" />
+                    <input id="dari_tanggal" name="dari_tanggal" type="date" value="{{ $filter['dari_tanggal'] ?? '' }}" class="mt-1 rounded-md border-gray-300 shadow-sm text-sm">
+                </div>
+                <div>
+                    <x-input-label for="sampai_tanggal" value="Sampai Tgl" />
+                    <input id="sampai_tanggal" name="sampai_tanggal" type="date" value="{{ $filter['sampai_tanggal'] ?? '' }}" class="mt-1 rounded-md border-gray-300 shadow-sm text-sm">
+                </div>
                 <x-secondary-button type="submit">Filter</x-secondary-button>
-                @if (! empty($filter['status']) || ! empty($filter['unit_id']) || ! empty($filter['bulan']))
+                @if (! empty($filter['q']) || ! empty($filter['status']) || ! empty($filter['unit_id']) || ! empty($filter['bulan']) || ! empty($filter['dari_tanggal']) || ! empty($filter['sampai_tanggal']))
                     <a href="{{ route('admin.pembayaran.index') }}" class="text-sm text-gray-600 hover:underline pb-2">Reset</a>
                 @endif
             </form>
@@ -49,7 +61,7 @@
                     <thead class="bg-gray-50 text-left text-gray-600">
                         <tr>
                             <th class="px-4 py-3 font-medium">Jatuh tempo</th>
-                            <th class="px-4 py-3 font-medium">Unit & Penyewa</th>
+                            <th class="px-4 py-3 font-medium">Unit &amp; Penyewa</th>
                             <th class="px-4 py-3 font-medium">Nominal</th>
                             <th class="px-4 py-3 font-medium">Bayar</th>
                             <th class="px-4 py-3 font-medium">Status</th>

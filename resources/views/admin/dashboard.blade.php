@@ -3,9 +3,10 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h2 class="font-bold text-xl text-slate-900 leading-tight">Dashboard Pemilik</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Ringkasan hunian, arus kas, dan tagihan aktif kontrakan Anda.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Ringkasan hunian 11 pintu di {{ $jumlahLokasi }} lokasi, arus kas, kalender sewa, dan tagihan aktif.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.users.index') }}" class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Pengguna ({{ $jumlahPengguna }})</a>
                 <a href="{{ route('admin.kontrak.create') }}" class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">+ Kontrak</a>
                 <a href="{{ route('admin.pembayaran.create') }}" class="inline-flex items-center rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-sm">+ Tagihan</a>
             </div>
@@ -35,14 +36,7 @@
                 </div>
             @endif
 
-            {{-- Ringkasan unit --}}
-            @php
-                $badgeColors = [
-                    'kosong' => 'bg-slate-100 text-slate-600',
-                    'terisi' => 'bg-emerald-50 text-emerald-700',
-                    'perbaikan' => 'bg-amber-50 text-amber-700',
-                ];
-            @endphp
+            {{-- Ringkasan Unit --}}
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <a href="{{ route('admin.unit.index') }}" class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 hover:border-emerald-300 transition">
                     <div class="flex items-center justify-between">
@@ -67,7 +61,7 @@
                 @endforeach
             </div>
 
-            {{-- Indikator keuangan --}}
+            {{-- Indikator Keuangan --}}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <a href="{{ route('admin.laporan.keuangan') }}" class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 hover:border-emerald-300 transition block">
                     <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Pemasukan</p>
@@ -77,7 +71,7 @@
                 <a href="{{ route('admin.pengeluaran.index') }}" class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 hover:border-rose-300 transition block">
                     <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Pengeluaran</p>
                     <p class="mt-2 text-2xl font-bold text-rose-600">{{ rupiah($totalPengeluaran) }}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">Operasional, material &amp; tukang &rarr;</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Perbaikan, upgrade &amp; operasional &rarr;</p>
                 </a>
                 <a href="{{ route('admin.kalender.index') }}" class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 hover:border-amber-300 transition block">
                     <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Tunggakan Aktif</p>
@@ -86,13 +80,64 @@
                 </a>
             </div>
 
-            {{-- Grafik arus kas (batang CSS, tanpa library tambahan) --}}
+            {{-- Ringkasan Transaksi Hari Ini & Per Status (W8) --}}
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 space-y-3">
+                    <h3 class="font-semibold text-sm text-slate-900">Aktivitas Hari Ini ({{ now()->translatedFormat('d M Y') }})</h3>
+                    <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                        <div class="rounded-xl bg-emerald-50 p-3">
+                            <p class="text-xl font-bold text-emerald-700">{{ $transaksiHariIni['pembayaran_hari_ini'] }}</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Bayar Masuk</p>
+                        </div>
+                        <div class="rounded-xl bg-blue-50 p-3">
+                            <p class="text-xl font-bold text-blue-700">{{ $transaksiHariIni['pengajuan_hari_ini'] }}</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Kontrak Baru</p>
+                        </div>
+                        <div class="rounded-xl bg-amber-50 p-3">
+                            <p class="text-xl font-bold text-amber-700">{{ $transaksiHariIni['laporan_hari_ini'] }}</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Lapor Rusak</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-semibold text-sm text-slate-900">Kontrak Sewa per Status</h3>
+                        <a href="{{ route('admin.kontrak.index') }}" class="text-xs text-emerald-700 hover:underline">Detail</a>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                        @foreach ($kontrakPerStatus as $stLabel => $jml)
+                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-2.5">
+                                <p class="text-lg font-bold text-slate-900">{{ $jml }}</p>
+                                <p class="text-[11px] text-slate-500">{{ $stLabel }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-semibold text-sm text-slate-900">Perbaikan per Status</h3>
+                        <a href="{{ route('admin.perbaikan.index') }}" class="text-xs text-emerald-700 hover:underline">Detail</a>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                        @foreach ($perbaikanPerStatus as $stLabel => $jml)
+                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-2.5">
+                                <p class="text-lg font-bold text-slate-900">{{ $jml }}</p>
+                                <p class="text-[11px] text-slate-500">{{ $stLabel }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+
+            {{-- Grafik Arus Kas 6 Bulan Terakhir (P1) --}}
             @php($maks = max(1, collect($arusKas)->flatMap(fn ($b) => [$b['masuk'], $b['keluar']])->max()))
             <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h3 class="font-semibold text-slate-900">Arus Kas 6 Bulan Terakhir</h3>
-                        <p class="text-xs text-slate-500">Perbandingan pemasukan lunas dan pengeluaran per bulan.</p>
+                        <p class="text-xs text-slate-500">Perbandingan pemasukan sewa lunas dan pengeluaran per bulan.</p>
                     </div>
                     <div class="flex gap-4 text-xs text-slate-600">
                         <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded bg-emerald-500"></span>Masuk</span>
@@ -116,8 +161,55 @@
                 </div>
             </div>
 
+            {{-- Preview Kalender Sewa Bulan Ini (Laporan Progres 3.2) --}}
+            <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-semibold text-slate-900">Ringkasan Kalender Sewa — {{ now()->translatedFormat('F Y') }}</h3>
+                        <p class="text-xs text-slate-500">Jadwal jatuh tempo pembayaran bulan ini dan kontrak yang mendekati akhir masa sewa.</p>
+                    </div>
+                    <a href="{{ route('admin.kalender.index') }}" class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition">
+                        Buka Kalender Interaktif &rarr;
+                    </a>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Jadwal Tagihan Bulan Ini</p>
+                        <ul class="divide-y divide-slate-100 text-xs">
+                            @forelse ($jadwalBulanIni as $jb)
+                                <li class="py-2 flex items-center justify-between gap-2">
+                                    <div>
+                                        <span class="font-semibold text-slate-800">{{ $jb->jatuh_tempo->format('d M') }}</span>
+                                        <span class="text-slate-600">· {{ $jb->kontrak->unit->nomor_unit }} ({{ $jb->kontrak->penyewa->nama }})</span>
+                                    </div>
+                                    <x-status-pembayaran :pembayaran="$jb" />
+                                </li>
+                            @empty
+                                <li class="py-3 text-slate-400">Belum ada jadwal tagihan di bulan ini.</li>
+                            @endforelse
+                        </ul>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Kontrak Berakhir &le; 30 Hari</p>
+                        <ul class="divide-y divide-slate-100 text-xs">
+                            @forelse ($kontrakSegeraBerakhir as $ksb)
+                                <li class="py-2 flex items-center justify-between gap-2">
+                                    <div>
+                                        <a href="{{ route('admin.kontrak.show', $ksb) }}" class="font-semibold text-slate-800 hover:text-emerald-700">{{ $ksb->unit->nomor_unit }} · {{ $ksb->penyewa->nama }}</a>
+                                        <span class="block text-slate-500">Berakhir {{ $ksb->tanggal_selesai->translatedFormat('d M Y') }}</span>
+                                    </div>
+                                    <span class="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 font-semibold">Segera berakhir</span>
+                                </li>
+                            @empty
+                                <li class="py-3 text-slate-400">Tidak ada kontrak yang berakhir dalam 30 hari ke depan.</li>
+                            @endforelse
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {{-- Penyewa menunggak --}}
+                {{-- Penyewa Menunggak --}}
                 <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="font-semibold text-slate-900">Penyewa Menunggak</h3>
@@ -138,7 +230,7 @@
                     </ul>
                 </div>
 
-                {{-- Mendekati jatuh tempo --}}
+                {{-- Mendekati Jatuh Tempo --}}
                 <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="font-semibold text-slate-900">Jatuh Tempo 7 Hari ke Depan</h3>
