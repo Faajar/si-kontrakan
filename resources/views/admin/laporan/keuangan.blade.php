@@ -3,20 +3,26 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h2 class="font-bold text-xl text-slate-900 leading-tight">Laporan Keuangan &amp; Laba Bersih</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Rekapitulasi pemasukan sewa lunas, biaya perbaikan &amp; operasional, serta laba bersih.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Rekapitulasi arus kas masuk (sewa), arus kas keluar (perbaikan, upgrade &amp; operasional), serta tunggakan aktif.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('admin.laporan.keuangan.export-csv', request()->query()) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-xs">
-                    <svg class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <a href="{{ route('admin.laporan.keuangan.export-excel', request()->query()) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition shadow-xs">
+                    <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
                     </svg>
-                    <span>Ekspor CSV / Excel</span>
+                    <span>Ekspor Excel (.xlsx)</span>
                 </a>
-                <a href="{{ route('admin.laporan.keuangan.pdf', request()->query()) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-sm">
+                <a href="{{ route('admin.laporan.keuangan.export-csv', request()->query()) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-xs">
+                    <span>CSV</span>
+                </a>
+                <a href="{{ route('admin.laporan.keuangan.pdf', request()->query()) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-xs">
+                    <span>Preview Cetak</span>
+                </a>
+                <a href="{{ route('admin.laporan.keuangan.download-pdf', request()->query()) }}" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-sm">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24-1.076-.673-2.03-1.27-2.853m0 0A8.966 8.966 0 0112 3.75a8.966 8.966 0 016.55 7.226c-.597.824-1.03 1.777-1.27 2.853m-10.56 0A17.915 17.915 0 0012 15c2.486 0 4.82-.505 6.94-1.414M9 19.5h6m-3-3v6" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                     </svg>
-                    <span>Cetak / Ekspor PDF</span>
+                    <span>Unduh PDF</span>
                 </a>
             </div>
         </div>
@@ -47,13 +53,11 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {{-- Input jika mode Bulanan --}}
                         <div x-show="tipePeriode === 'bulan'">
                             <x-input-label for="bulan" value="Pilih Bulan" />
                             <x-text-input id="bulan" name="bulan" type="month" class="mt-1 block w-full text-sm" :value="$filter['bulan'] ?? now()->format('Y-m')" />
                         </div>
 
-                        {{-- Input jika mode Rentang Tanggal --}}
                         <div x-show="tipePeriode === 'rentang'" class="contents">
                             <div>
                                 <x-input-label for="dari_tanggal" value="Dari Tanggal" />
@@ -100,40 +104,21 @@
             {{-- Kartu Ringkasan Indikator Keuangan --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Pemasukan Lunas</p>
-                        <span class="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
-                            </svg>
-                        </span>
-                    </div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Arus Kas Masuk (Sewa)</p>
                     <p class="mt-2 text-2xl font-bold text-emerald-700">{{ rupiah($totalPemasukan) }}</p>
                     <p class="text-xs text-slate-500 mt-0.5">{{ $pembayaran->count() }} transaksi lunas</p>
                 </div>
 
                 <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Pengeluaran</p>
-                        <span class="h-8 w-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
-                            </svg>
-                        </span>
-                    </div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Arus Kas Keluar</p>
                     <p class="mt-2 text-2xl font-bold text-rose-600">{{ rupiah($totalPengeluaran) }}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">{{ $pengeluaran->count() }} pengeluaran tercatat</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                        Perbaikan: {{ rupiah($pengeluaranPerbaikan) }} · Upgrade: {{ rupiah($pengeluaranUpgrade) }}
+                    </p>
                 </div>
 
                 <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Laba Bersih</p>
-                        <span class="h-8 w-8 rounded-lg {{ $labaBersih >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }} flex items-center justify-center">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </span>
-                    </div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Laba Bersih ({{ $profitMargin }}%)</p>
                     <p class="mt-2 text-2xl font-bold {{ $labaBersih >= 0 ? 'text-emerald-700' : 'text-rose-600' }}">
                         {{ rupiah($labaBersih) }}
                     </p>
@@ -143,14 +128,9 @@
                 </div>
 
                 <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Margin Laba</p>
-                        <span class="h-8 w-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs">
-                            %
-                        </span>
-                    </div>
-                    <p class="mt-2 text-2xl font-bold text-slate-800">{{ $profitMargin }}%</p>
-                    <p class="text-xs text-slate-500 mt-0.5">Rasio laba dari total pemasukan</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Akumulasi Tunggakan Aktif</p>
+                    <p class="mt-2 text-2xl font-bold {{ $totalTunggakanAktif > 0 ? 'text-amber-600' : 'text-slate-800' }}">{{ rupiah($totalTunggakanAktif) }}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $tunggakanAktif->count() }} tagihan belum lunas</p>
                 </div>
             </div>
 
@@ -160,9 +140,7 @@
                     <h3 class="font-bold text-sm text-slate-800">Komposisi Pengeluaran</h3>
                     <div class="space-y-2.5 text-xs">
                         @foreach ($pengeluaranPerKategori as $kat => $nom)
-                            @php
-                                $pct = $totalPengeluaran > 0 ? round(($nom / $totalPengeluaran) * 100, 1) : 0;
-                            @endphp
+                            @php($pct = $totalPengeluaran > 0 ? round(($nom / $totalPengeluaran) * 100, 1) : 0)
                             <div>
                                 <div class="flex justify-between font-medium text-slate-700 mb-1">
                                     <span>{{ $kat }}</span>
@@ -180,9 +158,7 @@
                     <h3 class="font-bold text-sm text-slate-800">Pemasukan per Metode Bayar</h3>
                     <div class="space-y-2.5 text-xs">
                         @forelse ($pemasukanPerMetode as $metode => $nom)
-                            @php
-                                $pct = $totalPemasukan > 0 ? round(($nom / $totalPemasukan) * 100, 1) : 0;
-                            @endphp
+                            @php($pct = $totalPemasukan > 0 ? round(($nom / $totalPemasukan) * 100, 1) : 0)
                             <div>
                                 <div class="flex justify-between font-medium text-slate-700 mb-1">
                                     <span>{{ $metode }}</span>
@@ -199,7 +175,7 @@
                 </div>
             </div>
 
-            {{-- Performa Keuangan per Unit (jika tidak memfilter satu unit saja) --}}
+            {{-- Performa Keuangan per Unit --}}
             @if ($unitPerformance->isNotEmpty())
                 <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden">
                     <div class="px-5 py-4 border-b border-slate-100">
@@ -313,8 +289,8 @@
             <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                     <div>
-                        <h3 class="font-bold text-sm text-slate-900">Rincian Pengeluaran (Operasional &amp; Perbaikan)</h3>
-                        <p class="text-xs text-slate-500">Daftar beban operasional umum dan biaya material/tukang perbaikan.</p>
+                        <h3 class="font-bold text-sm text-slate-900">Rincian Pengeluaran (Perbaikan, Upgrade &amp; Operasional)</h3>
+                        <p class="text-xs text-slate-500">Daftar beban operasional umum dan biaya material/tukang perbaikan maupun upgrade properti.</p>
                     </div>
                     <span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
                         {{ $pengeluaran->count() }} Data
@@ -355,7 +331,7 @@
                                     <td class="px-5 py-3.5">
                                         <p class="font-medium text-slate-900">{{ $k->keterangan }}</p>
                                         <span class="text-[11px] text-slate-400">
-                                            {{ $k->perbaikan ? 'Perbaikan: '.$k->perbaikan->judul : 'Operasional Umum' }}
+                                            {{ $k->perbaikan ? $k->perbaikan->jenis->label().': '.$k->perbaikan->judul : 'Operasional Umum' }}
                                         </span>
                                     </td>
                                     <td class="px-5 py-3.5 whitespace-nowrap text-right font-bold text-rose-600">
@@ -382,7 +358,74 @@
                 </div>
             </div>
 
+            {{-- Daftar Akumulasi Tunggakan Sewa Aktif (Laporan Progres 3.7) --}}
+            <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-900">Daftar Akumulasi Tunggakan Sewa Aktif</h3>
+                        <p class="text-xs text-slate-500">Seluruh tagihan jatuh tempo yang masih berstatus belum lunas (nunggak).</p>
+                    </div>
+                    <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                        {{ $tunggakanAktif->count() }} Tagihan · {{ rupiah($totalTunggakanAktif) }}
+                    </span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-100 text-sm">
+                        <thead class="bg-slate-50/75 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <tr>
+                                <th class="px-5 py-3.5">Jatuh Tempo</th>
+                                <th class="px-5 py-3.5">Unit &amp; Lokasi</th>
+                                <th class="px-5 py-3.5">Penyewa</th>
+                                <th class="px-5 py-3.5">Status</th>
+                                <th class="px-5 py-3.5 text-right">Nominal</th>
+                                <th class="px-5 py-3.5 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-xs">
+                            @forelse ($tunggakanAktif as $t)
+                                <tr class="hover:bg-slate-50/50 transition">
+                                    <td class="px-5 py-3.5 whitespace-nowrap font-medium text-rose-700">
+                                        {{ $t->jatuh_tempo->translatedFormat('d M Y') }}
+                                    </td>
+                                    <td class="px-5 py-3.5 whitespace-nowrap">
+                                        <span class="font-semibold text-slate-900">{{ $t->kontrak->unit->nomor_unit }}</span>
+                                        <span class="block text-[11px] text-slate-400">{{ $t->kontrak->unit->lokasi->nama }}</span>
+                                    </td>
+                                    <td class="px-5 py-3.5 whitespace-nowrap text-slate-800">
+                                        {{ $t->kontrak->penyewa->nama }}
+                                    </td>
+                                    <td class="px-5 py-3.5 whitespace-nowrap">
+                                        <x-status-pembayaran :pembayaran="$t" />
+                                    </td>
+                                    <td class="px-5 py-3.5 whitespace-nowrap text-right font-bold text-amber-700">
+                                        {{ rupiah($t->nominal) }}
+                                    </td>
+                                    <td class="px-5 py-3.5 whitespace-nowrap text-right space-x-2">
+                                        <a href="{{ $t->linkPengingatWa() }}" target="_blank" rel="noopener" class="text-emerald-700 font-semibold hover:underline">WA</a>
+                                        <a href="{{ route('admin.pembayaran.show', $t) }}" class="text-indigo-600 font-semibold hover:underline">Detail</a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="px-5 py-8 text-center text-sm text-slate-400">
+                                        Tidak ada tunggakan sewa aktif saat ini.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                        @if ($tunggakanAktif->isNotEmpty())
+                            <tfoot class="bg-slate-50 font-semibold text-xs text-slate-900">
+                                <tr>
+                                    <td colspan="4" class="px-5 py-3 text-right">TOTAL AKUMULASI TUNGGAKAN:</td>
+                                    <td class="px-5 py-3 text-right text-amber-700 font-bold text-sm">{{ rupiah($totalTunggakanAktif) }}</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        @endif
+                    </table>
+                </div>
+            </div>
+
         </div>
     </div>
 </x-app-layout>
-

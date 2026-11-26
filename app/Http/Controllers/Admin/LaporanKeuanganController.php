@@ -2,43 +2,73 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\JenisPerbaikan;
 use App\Enums\KategoriPengeluaran;
 use App\Enums\StatusPembayaran;
+use App\Exports\LaporanKeuanganExport;
 use App\Http\Controllers\Controller;
 use App\Models\Lokasi;
 use App\Models\Pembayaran;
 use App\Models\Pengeluaran;
 use App\Models\Unit;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanKeuanganController extends Controller
 {
     public function index(Request $request): View
     {
+        abort_unless($request->user()?->isAdmin(), 403);
+
         $data = $this->prepareReportData($request);
 
         return view('admin.laporan.keuangan', $data);
     }
 
-    public function pdf(Request $request): View
+    public function pdf(Request $request): View|Response
     {
+        abort_unless($request->user()?->isAdmin(), 403);
+
         $data = $this->prepareReportData($request);
+
+        if ($request->boolean('download')) {
+            return $this->renderDompdf($data);
+        }
 
         return view('admin.laporan.pdf', $data);
     }
 
-    public function exportCsv(Request $request): StreamedResponse
+    public function downloadPdf(Request $request): Response
     {
+        abort_unless($request->user()?->isAdmin(), 403);
+
         $data = $this->prepareReportData($request);
 
-        $periodeStr = $data['filter']['periode_type'] === 'rentang'
-            ? ($data['filter']['dari_tanggal'] ?? '').'_sd_'.($data['filter']['sampai_tanggal'] ?? '')
-            : ($data['filter']['bulan'] ?? now()->format('Y-m'));
+        return $this->renderDompdf($data);
+    }
 
-        $filename = 'laporan-keuangan-'.str_replace([' ', '/', '\\'], '-', $periodeStr).'.csv';
+    public function exportExcel(Request $request): BinaryFileResponse
+    {
+        abort_unless($request->user()?->isAdmin(), 403);
+
+        $data = $this->prepareReportData($request);
+        $filename = 'laporan-keuangan-'.$this->periodeSlug($data).'.xlsx';
+
+        return Excel::download(new LaporanKeuanganExport($data), $filename);
+    }
+
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        abort_unless($request->user()?->isAdmin(), 403);
+
+        $data = $this->prepareReportData($request);
+        $filename = 'laporan-keuangan-'.$this->periodeSlug($data).'.csv';
 
         return response()->streamDownload(function () use ($data) {
             $handle = fopen('php://output', 'w');
@@ -60,6 +90,7 @@ class LaporanKeuanganController extends Controller
             fputcsv($handle, ['Total Pengeluaran', $data['totalPengeluaran']]);
             fputcsv($handle, ['Laba Bersih', $data['labaBersih']]);
             fputcsv($handle, ['Margin Keuntungan', $data['profitMargin'].'%']);
+            fputcsv($handle, ['Total Akumulasi Tunggakan Aktif', $data['totalTunggakanAktif']]);
             fputcsv($handle, []);
 
             // Kategori Pengeluaran
@@ -100,18 +131,56 @@ class LaporanKeuanganController extends Controller
                     $k->kategori->label(),
                     $k->unit->nomor_unit ?? 'Umum',
                     $k->unit->lokasi->nama ?? '-',
-                    $k->perbaikan ? 'Perbaikan: '.$k->perbaikan->judul : 'Operasional Umum',
+                    $k->perbaikan ? $k->perbaikan->jenis->label().': '.$k->perbaikan->judul : 'Operasional Umum',
                     $k->keterangan,
                     $k->nominal,
                 ]);
             }
             fputcsv($handle, ['', '', '', '', '', '', 'TOTAL PENGELUARAN', $data['totalPengeluaran']]);
+            fputcsv($handle, []);
+
+            // Bagian Tunggakan Aktif
+            fputcsv($handle, ['DAFTAR AKUMULASI TUNGGAKAN SEWA AKTIF']);
+            fputcsv($handle, ['No', 'Jatuh Tempo', 'Unit', 'Lokasi', 'Penyewa', 'No WhatsApp', 'Nominal (Rp)']);
+            $noTunggak = 1;
+            foreach ($data['tunggakanAktif'] as $t) {
+                fputcsv($handle, [
+                    $noTunggak++,
+                    $t->jatuh_tempo->format('Y-m-d'),
+                    $t->kontrak->unit->nomor_unit ?? '-',
+                    $t->kontrak->unit->lokasi->nama ?? '-',
+                    $t->kontrak->penyewa->nama ?? '-',
+                    $t->kontrak->penyewa->no_whatsapp ?? '-',
+                    $t->nominal,
+                ]);
+            }
+            fputcsv($handle, ['', '', '', '', '', 'TOTAL TUNGGAKAN AKTIF', $data['totalTunggakanAktif']]);
 
             fclose($handle);
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ]);
+    }
+
+    /** @param array<string, mixed> $data */
+    private function renderDompdf(array $data): Response
+    {
+        $filename = 'laporan-keuangan-'.$this->periodeSlug($data).'.pdf';
+
+        return Pdf::loadView('admin.laporan.pdf-dompdf', $data)
+            ->setPaper('a4', 'portrait')
+            ->download($filename);
+    }
+
+    /** @param array<string, mixed> $data */
+    private function periodeSlug(array $data): string
+    {
+        $periodeStr = $data['filter']['periode_type'] === 'rentang'
+            ? ($data['filter']['dari_tanggal'] ?? '').'_sd_'.($data['filter']['sampai_tanggal'] ?? '')
+            : ($data['filter']['bulan'] ?? now()->format('Y-m'));
+
+        return str_replace([' ', '/', '\\'], '-', $periodeStr);
     }
 
     /**
@@ -128,7 +197,9 @@ class LaporanKeuanganController extends Controller
             'unit_id' => ['nullable', 'integer'],
         ]);
 
-        $periodeType = $filter['periode_type'] ?? 'bulan';
+        // Jika pengguna mengirim dari_tanggal & sampai_tanggal langsung, otomatis aktifkan mode rentang.
+        $periodeType = $filter['periode_type']
+            ?? ((! empty($filter['dari_tanggal']) && ! empty($filter['sampai_tanggal'])) ? 'rentang' : 'bulan');
 
         if ($periodeType === 'rentang' && ! empty($filter['dari_tanggal']) && ! empty($filter['sampai_tanggal'])) {
             $startDate = Carbon::parse($filter['dari_tanggal'])->startOfDay();
@@ -163,7 +234,7 @@ class LaporanKeuanganController extends Controller
 
         $totalPemasukan = (int) $pembayaran->sum('nominal');
 
-        // Query Pengeluaran (Operasional & Perbaikan)
+        // Query Pengeluaran (Operasional, Perbaikan Kerusakan & Upgrade Properti)
         $pengeluaran = Pengeluaran::with(['unit.lokasi', 'perbaikan'])
             ->whereBetween('tanggal', [$startDate, $endDate])
             ->when($filter['unit_id'] ?? null, fn ($q, $u) => $q->where('unit_id', $u))
@@ -172,6 +243,22 @@ class LaporanKeuanganController extends Controller
             ->get();
 
         $totalPengeluaran = (int) $pengeluaran->sum('nominal');
+
+        // Pemisahan arus kas keluar: perbaikan kerusakan vs upgrade properti vs operasional umum
+        $pengeluaranPerbaikan = (int) $pengeluaran->filter(fn ($p) => $p->perbaikan?->jenis === JenisPerbaikan::Kerusakan)->sum('nominal');
+        $pengeluaranUpgrade = (int) $pengeluaran->filter(fn ($p) => $p->perbaikan?->jenis === JenisPerbaikan::Upgrade)->sum('nominal');
+        $pengeluaranOperasionalUmum = (int) $pengeluaran->filter(fn ($p) => $p->perbaikan === null)->sum('nominal');
+
+        // Daftar Akumulasi Tunggakan Sewa Aktif (Laporan Progres 3.7)
+        $tunggakanAktif = Pembayaran::with(['kontrak.unit.lokasi', 'kontrak.penyewa'])
+            ->where('status', StatusPembayaran::Nunggak)
+            ->whereDate('jatuh_tempo', '<=', Carbon::today())
+            ->when($filter['unit_id'] ?? null, fn ($q, $u) => $q->whereHas('kontrak', fn ($k) => $k->where('unit_id', $u)))
+            ->when($filter['lokasi_id'] ?? null, fn ($q, $l) => $q->whereHas('kontrak.unit', fn ($u) => $u->where('lokasi_id', $l)))
+            ->orderBy('jatuh_tempo')
+            ->get();
+
+        $totalTunggakanAktif = (int) $tunggakanAktif->sum('nominal');
 
         // Laba Bersih & Margin
         $labaBersih = $totalPemasukan - $totalPengeluaran;
@@ -213,6 +300,11 @@ class LaporanKeuanganController extends Controller
         return [
             'pembayaran' => $pembayaran,
             'pengeluaran' => $pengeluaran,
+            'tunggakanAktif' => $tunggakanAktif,
+            'totalTunggakanAktif' => $totalTunggakanAktif,
+            'pengeluaranPerbaikan' => $pengeluaranPerbaikan,
+            'pengeluaranUpgrade' => $pengeluaranUpgrade,
+            'pengeluaranOperasionalUmum' => $pengeluaranOperasionalUmum,
             'totalPemasukan' => $totalPemasukan,
             'totalPengeluaran' => $totalPengeluaran,
             'labaBersih' => $labaBersih,
